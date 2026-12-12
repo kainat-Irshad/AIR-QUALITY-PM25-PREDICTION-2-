@@ -1,0 +1,11 @@
+{
+  "cv_rmse": 5.525275563884578,
+  "best_params": {
+    "model__fit_intercept": true
+  },
+  "search_space": {
+    "model__fit_intercept": [
+      true
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "cv_rmse": 6.0866300333885635,
+  "best_params": {
+    "model__max_depth": 3,
+    "model__n_estimators": 200
+  },
+  "search_space": {
+    "model__n_estimators": [
+      100,
+      200
+    ],
+    "model__max_depth": [
+      3
+    ]
+  }
+}
