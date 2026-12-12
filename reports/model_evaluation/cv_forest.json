@@ -1,0 +1,17 @@
+{
+  "cv_rmse": 5.566523852254221,
+  "best_params": {
+    "model__max_depth": 18,
+    "model__min_samples_leaf": 5
+  },
+  "search_space": {
+    "model__max_depth": [
+      12,
+      18
+    ],
+    "model__min_samples_leaf": [
+      5,
+      20
+    ]
+  }
+}

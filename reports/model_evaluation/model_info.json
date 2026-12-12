@@ -1,0 +1,46 @@
+{
+  "model": "linear",
+  "target": "target_pm2_5_next_1h",
+  "unit": "\u00b5g/m\u00b3",
+  "features": [
+    "city",
+    "latitude",
+    "longitude",
+    "pm10",
+    "pm2_5",
+    "carbon_monoxide",
+    "nitrogen_dioxide",
+    "sulphur_dioxide",
+    "ozone",
+    "hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "pm2_5_prev_1h",
+    "pm10_prev_1h"
+  ],
+  "best_params": {
+    "model__fit_intercept": true
+  },
+  "cv_rmse": {
+    "linear": 5.525275563884578,
+    "forest": 5.566523852254221,
+    "boosting": 6.0866300333885635
+  },
+  "test_metrics": {
+    "MAE": 3.347669533828224,
+    "MSE": 33.095749306721935,
+    "RMSE": 5.752890517533072,
+    "R2": 0.9696567985182819
+  },
+  "baseline_metrics": {
+    "MAE": 4.419905487004463,
+    "MSE": 51.8628154371226,
+    "RMSE": 7.201584231064898,
+    "R2": 0.9524505747359482
+  },
+  "sklearn_version": "1.9.1",
+  "disclaimer": "Model estimate, not an official AQI or health warning."
+}
