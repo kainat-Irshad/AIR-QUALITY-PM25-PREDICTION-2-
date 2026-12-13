@@ -24,12 +24,19 @@ from backend.schemas import PredictionInput
 ROOT = Path(__file__).resolve().parents[1]
 
 MODEL_PATH = ROOT / "models" / "best_model.joblib"
+
 INFO_PATH = (
     ROOT / "reports" / "model_evaluation" / "model_info.json"
 )
+
 TEST_PREDICTIONS_PATH = (
     ROOT / "reports" / "model_evaluation" / "test_predictions.csv"
 )
+
+
+# --------------------------------------------------
+# CITIES
+# --------------------------------------------------
 
 CITIES = {
     "Lahore",
@@ -47,6 +54,7 @@ CITY_COORDS = {
     "Karachi": (24.8607, 67.0011),
 }
 
+
 POLLUTANTS = [
     "pm10",
     "pm2_5",
@@ -57,6 +65,7 @@ POLLUTANTS = [
     "pm2_5_prev_1h",
     "pm10_prev_1h",
 ]
+
 
 OPEN_METEO_URL = (
     "https://air-quality-api.open-meteo.com/v1/air-quality"
@@ -86,13 +95,31 @@ app = FastAPI(
     version="1.0.0",
 )
 
+
+# --------------------------------------------------
+# CORS CONFIGURATION
+# --------------------------------------------------
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "https://air-quality-dashboard-sandy.vercel.app",
+]
+
+# Allow additional frontend origins through environment variable.
+extra_origins = os.getenv("FRONTEND_ORIGIN", "")
+
+if extra_origins:
+    allowed_origins.extend(
+        origin.strip()
+        for origin in extra_origins.split(",")
+        if origin.strip()
+    )
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv(
-        "FRONTEND_ORIGIN",
-        "http://localhost:5173,http://localhost:3000",
-    ).split(","),
-    allow_methods=["GET", "POST"],
+    allow_origins=allowed_origins,
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -170,7 +197,7 @@ def prepare_city_features(city):
     now = pd.Timestamp(datetime.now(TIMEZONE))
     current_hour = now.floor("h").tz_localize(None)
 
-    # Select the latest available completed hour.
+    # Select latest available completed hour.
     available = df[df["time"] <= current_hour]
 
     if len(available) < 2:
@@ -182,7 +209,7 @@ def prepare_city_features(city):
     current = available.iloc[-1]
     previous = available.iloc[-2]
 
-    # Verify that readings are exactly one hour apart.
+    # Verify readings are exactly one hour apart.
     difference = current["time"] - previous["time"]
 
     if difference != pd.Timedelta(hours=1):
@@ -270,7 +297,7 @@ def model_info():
 
 
 # --------------------------------------------------
-# TEST-SET ACTUAL VS PREDICTED (for the Graphs page)
+# TEST-SET ACTUAL VS PREDICTED
 # --------------------------------------------------
 
 @app.get("/test-predictions")
@@ -286,7 +313,10 @@ def test_predictions():
         )
 
     df = pd.read_csv(TEST_PREDICTIONS_PATH)
-    df = df.dropna(subset=["actual", "predicted"])
+
+    df = df.dropna(
+        subset=["actual", "predicted"]
+    )
 
     return df.to_dict(orient="records")
 
@@ -344,6 +374,7 @@ def predict(data: PredictionInput):
 
     try:
         prediction = float(model.predict(row)[0])
+
     except Exception as exc:
         raise HTTPException(
             status_code=422,
@@ -364,7 +395,7 @@ def predict(data: PredictionInput):
 
 
 # --------------------------------------------------
-# NEW AUTOMATIC CITY-BASED PREDICTION ENDPOINT
+# AUTOMATIC CITY-BASED PREDICTION ENDPOINT
 # --------------------------------------------------
 
 @app.post("/predict-by-city")
@@ -395,6 +426,7 @@ def predict_by_city(data: CityRequest):
 
     try:
         prediction = float(model.predict(row)[0])
+
     except Exception as exc:
         raise HTTPException(
             status_code=422,
@@ -409,16 +441,21 @@ def predict_by_city(data: CityRequest):
     return {
         "city": city,
         "timestamp": timestamp.isoformat(),
+
         "predicted_pm2_5_next_1h": round(prediction, 2),
+
         "current_pm2_5": (
             None if pd.isna(values["pm2_5"])
             else float(values["pm2_5"])
         ),
+
         "current_pm10": (
             None if pd.isna(values["pm10"])
             else float(values["pm10"])
         ),
+
         "unit": "µg/m³",
+
         "disclaimer": (
             "Model estimate, not an official AQI "
             "or health warning."
