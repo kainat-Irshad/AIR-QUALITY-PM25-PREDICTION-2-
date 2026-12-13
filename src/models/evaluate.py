@@ -33,6 +33,15 @@ def main():
     result = pd.DataFrame({"baseline": metrics(y_test, base),
                            best: metrics(y_test, pred)}).T
     test = test.assign(prediction=pred)
+
+    # Save the last 7 days per city for the dashboard's "Actual vs Predicted" chart
+    REPORTS.mkdir(exist_ok=True)
+    (test.sort_values(["city", "timestamp"])
+         .groupby("city").tail(24 * 7)
+         .assign(actual=lambda d: d[TARGET], predicted=lambda d: d["prediction"])
+         [["city", "timestamp", "actual", "predicted"]]
+         .to_csv(REPORTS / "test_predictions.csv", index=False))
+
     per_city = pd.DataFrame({c: metrics(g[TARGET], g["prediction"])
                              for c, g in test.groupby("city")}).T
 
