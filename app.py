@@ -111,6 +111,8 @@ def predict_city(city):
     return values, timestamp, prediction
 
 
+# ---------------- HISTORICAL DATA ----------------
+
 @st.cache_data(ttl=900)
 def get_history(city):
     lat, lon = CITY_COORDS[city]
@@ -137,8 +139,15 @@ def get_history(city):
 
     df = df.dropna(subset=["pm2_5"])
 
+    # Keep only completed hourly readings
+    now = pd.Timestamp.now(tz="Asia/Karachi").tz_localize(None)
+    df = df[df["time"] <= now]
+
+    # Return the latest 24 completed readings
     return df.tail(24)
 
+
+# ---------------- CITY PREDICTIONS ----------------
 
 @st.cache_data(ttl=900)
 def get_city_predictions():
@@ -154,6 +163,8 @@ def get_city_predictions():
 
     return pd.DataFrame(results)
 
+
+# ---------------- AQI GAUGE ----------------
 
 def get_aqi_gauge(value):
     fig = go.Figure(
